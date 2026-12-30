@@ -1,3 +1,9 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 #include <windows.h>
 #include <filesystem>
 #include <fstream>
@@ -31,7 +37,7 @@ DWORD WINAPI InitThread(LPVOID) {
     }
 
     stela::Log("============================================================");
-    stela::Log("NR Unobstructed Stela v0.0.1 starting...");
+    stela::Log("NR Unobstructed Stela v0.0.2 starting...");
     stela::Log("============================================================");
 
     if (stela::InitHooks()) {

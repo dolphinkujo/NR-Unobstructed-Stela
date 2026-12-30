@@ -1,7 +1,7 @@
 # NR Unobstructed Stela
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.0.1-green.svg)](https://github.com/dolphinkujo/NR-Unobstructed-Stela/releases)
+[![Version](https://img.shields.io/badge/Version-0.0.2-green.svg)](https://github.com/dolphinkujo/NR-Unobstructed-Stela/releases)
 
 《艾尔登法环：黑夜君临》（*Elden Ring: Nightreign*）无赖（Raider）绝招「图腾石碑」（Totem Stela / `AEG302_000`）防挡路与半透明优化插件，基于 Mod Engine 3（ME3）原生 x64 Hook DLL 实现，**零资产文件替换**，兼容各类参数/贴图 Mod。
 
@@ -42,7 +42,7 @@ Applies **only** to Totem Stelas summoned by **friendly Raiders** (hostile Raide
 ### 方式一：直接解压发行包（推荐）
 
 1. 安装 [Mod Engine 3 (ME3)](https://github.com/garyttierney/me3)。
-2. 从 [Releases](https://github.com/dolphinkujo/NR-Unobstructed-Stela/releases) 下载 `NR-Unobstructed-Stela-v0.0.1.zip` 并解压到**纯英文路径**目录。
+2. 从 [Releases](https://github.com/dolphinkujo/NR-Unobstructed-Stela/releases) 下载 `NR-Unobstructed-Stela-v0.0.2.zip` 并解压到**纯英文路径**目录。
 3. 双击 `launch_unobstructed_stela.bat` 即可启动游戏（或手动执行）：
    ```powershell
    me3 launch -g nightreign -p nr_unobstructed_stela.me3 --disable-arxan true
@@ -91,17 +91,23 @@ path = "nr_unobstructed_stela.dll"
 ## 从源码构建 / Build from Source
 
 依赖：
-- [Zig](https://ziglang.org/) `0.13.0+`（加入 `PATH`、放入 `toolchain/` 或通过 `-ZigExe` 指定）
+- **MSVC（推荐，CI 默认）**：Visual Studio 2022（x64 Native Tools Command Prompt）
+- **Zig（备选）**：[Zig](https://ziglang.org/) `0.13.0+`
 - [MinHook](https://github.com/TsudaKageyu/minhook) 源码（放入 `refs/minhook/` 或通过 `-MinHookDir` 指定）
 
-编译 DLL：
+使用 MSVC 编译 DLL（在 VS x64 开发者命令行中执行）：
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\build_msvc.ps1
+```
+
+使用 Zig 编译 DLL：
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tools\build_dll.ps1
 ```
 
-打包发行压缩包（输出至 `release/NR-Unobstructed-Stela-v0.0.1.zip`）：
+打包发行压缩包（输出至 `release/NR-Unobstructed-Stela-v0.0.2.zip`）：
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\package_release.ps1 -Version 0.0.1
+powershell -ExecutionPolicy Bypass -File .\tools\package_release.ps1 -Version 0.0.2 -SkipBuild
 ```
 
 ---

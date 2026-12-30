@@ -81,7 +81,7 @@ inline void WriteDefaultIni(const std::filesystem::path& path) {
     std::ofstream f(path, std::ios::out | std::ios::trunc);
     if (!f.is_open()) return;
     f << "# ============================================================\n"
-      << "# NR Unobstructed Stela Configuration (v0.0.1)\n"
+      << "# NR Unobstructed Stela Configuration (v0.0.2)\n"
       << "# Hot-reloads automatically (~1s) when auto_reload = true\n"
       << "# ============================================================\n\n"
       << "[general]\n"

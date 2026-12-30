@@ -1,0 +1,91 @@
+name: Build and Release (MSVC x64)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (without leading v, e.g. 0.0.2)"
+        required: false
+        default: "0.0.2"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $v = "${{ github.ref_name }}".TrimStart("v")
+          } elseif ("${{ inputs.version }}") {
+            $v = "${{ inputs.version }}".TrimStart("v")
+          } else {
+            $v = "0.0.2"
+          }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Version = $v"
+
+      - name: Fetch MinHook (v1.3.3)
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch v1.3.3 https://github.com/TsudaKageyu/minhook.git refs/minhook
+
+      - name: Set up Visual Studio MSVC x64 toolchain
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build DLL with MSVC
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\tools\build_msvc.ps1 -MinHookDir "$PWD\refs\minhook"
+
+      - name: Package Release ZIP
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\tools\package_release.ps1 -Version "${{ steps.ver.outputs.version }}" -SkipBuild
+
+      - name: Verify PE structure (x64, MSVC RichHeader, clean imports)
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pefile
+          @'
+          import pefile
+          pe = pefile.PE(r'dist\nr_unobstructed_stela.dll')
+          assert pe.FILE_HEADER.Machine == 0x8664, f'Unexpected machine: {hex(pe.FILE_HEADER.Machine)}'
+          assert pe.parse_rich_header(), 'Expected MSVC Rich header'
+          imports = [e.dll.decode('ascii', 'ignore') for e in getattr(pe, 'DIRECTORY_ENTRY_IMPORT', [])]
+          print('Machine:', hex(pe.FILE_HEADER.Machine))
+          print('Linker:', f'{pe.OPTIONAL_HEADER.MajorLinkerVersion}.{pe.OPTIONAL_HEADER.MinorLinkerVersion}')
+          print('Imports:', imports)
+          assert not hasattr(pe, 'DIRECTORY_ENTRY_EXPORT'), 'Expected no exports'
+          print('PE_AUDIT_OK')
+          '@ | python -
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NR-Unobstructed-Stela-v${{ steps.ver.outputs.version }}
+          path: |
+            release/NR-Unobstructed-Stela-v${{ steps.ver.outputs.version }}.zip
+            dist/nr_unobstructed_stela.dll
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: NR Unobstructed Stela v${{ steps.ver.outputs.version }}
+          generate_release_notes: true
+          files: |
+            release/NR-Unobstructed-Stela-v${{ steps.ver.outputs.version }}.zip
+            dist/nr_unobstructed_stela.dll
