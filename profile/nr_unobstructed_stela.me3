@@ -1,0 +1,5 @@
+profileVersion = "v1"
+disable_arxan = true
+
+[[natives]]
+path = "nr_unobstructed_stela.dll"

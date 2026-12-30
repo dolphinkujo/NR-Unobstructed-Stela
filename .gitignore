@@ -1,0 +1,19 @@
+# Build & release artifacts
+build/
+dist/
+release/
+
+# Local game data & third-party toolchains/sources
+work_data/
+toolchain/
+refs/
+
+# Binaries, logs, and runtime configs
+*.dll
+*.lib
+*.pdb
+*.obj
+*.o
+*.log
+*.zip
+*.ini
